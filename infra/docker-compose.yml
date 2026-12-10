@@ -1,0 +1,36 @@
+# Run from the repo root:  docker compose -f infra/docker-compose.yml up --build
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: supportiq
+      POSTGRES_PASSWORD: supportiq
+      POSTGRES_DB: supportiq
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-pgvector.sql:/docker-entrypoint-initdb.d/01-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supportiq -d supportiq"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      SUPPORTIQ_ENV: development
+      SUPPORTIQ_DATABASE_URL: postgresql+psycopg://supportiq:supportiq@db:5432/supportiq
+      SUPPORTIQ_REFERENCE_DATE: "2026-12-10"
+      SUPPORTIQ_LLM_API_KEY: ${SUPPORTIQ_LLM_API_KEY:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

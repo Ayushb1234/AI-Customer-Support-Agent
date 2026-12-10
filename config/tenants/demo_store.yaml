@@ -1,0 +1,42 @@
+# Tenant: ShopSmart (demo e-commerce store)
+# The numbers under `policies` are the machine-readable copy of data/demo/policies.md.
+# The backend policy engine uses THESE values. The LLM never decides eligibility.
+tenant_id: demo_store
+display_name: ShopSmart
+vertical: ecommerce
+
+assistant:
+  name: ShopSmart Assistant
+  language: English
+  fallback_to_human: true
+
+knowledge:
+  sources:
+    - policies.md
+
+tools:
+  - order_lookup
+  - refund_eligibility
+  - refund_request
+  - cancellation_eligibility
+
+safety:
+  allow_unverified_private_data: false
+  escalate_unknown_queries: true
+
+# Public widget key (not a secret). Origin checks arrive in Phase 5.
+widget_keys:
+  - pk_demo_store_local
+allowed_origins:
+  - http://localhost:5173
+  - http://127.0.0.1:5173
+
+policies:
+  currency: INR
+  refund:
+    return_window_days: 7
+    auto_refund_max_amount: 1000
+    refundable_statuses: [delivered]
+    non_returnable_categories: [grocery, personal_care, gift_card]
+  cancellation:
+    cancellable_statuses: [placed, processing]

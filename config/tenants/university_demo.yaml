@@ -1,0 +1,31 @@
+# Tenant: Northfield University (demo education tenant)
+# Knowledge and tools for this tenant are built in later phases.
+# It exists now to prove that one engine can load different business configs.
+tenant_id: university_demo
+display_name: Northfield University
+vertical: education
+
+assistant:
+  name: Campus Assistant
+  language: English
+  fallback_to_human: true
+
+knowledge:
+  sources:
+    - admissions.md
+    - courses.md
+    - fees.md
+
+tools:
+  - course_lookup
+  - admission_status
+  - fee_information
+
+safety:
+  allow_unverified_private_data: false
+  escalate_unknown_queries: true
+
+widget_keys:
+  - pk_university_demo_local
+allowed_origins:
+  - http://localhost:5174
